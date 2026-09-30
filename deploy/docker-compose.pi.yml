@@ -1,0 +1,26 @@
+# Raspberry Pi additions to docker-compose.yml. .env on the Pi sets
+#   COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.pi.yml
+# so every `docker compose …` (including scripts/backup.sh) uses both files.
+#
+# Data lives in plain folders under DATA_DIR on the NVMe drive, not inside Docker's own
+# storage: easy to see, back up and move. install.sh creates the folders first.
+
+# A fixed address range, so the Pi's own Postfix can trust mail relayed from these containers
+# (its mynetworks, 172.28.0.0/16; the gateway 172.28.0.1 is the host). Elsewhere Docker picks one.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DOCKER_SUBNET:?set DOCKER_SUBNET in .env}
+
+volumes:
+  pgdata-icu:
+    name: ${COMPOSE_PROJECT_NAME:-phonemail}_pgdata
+    driver: local
+    driver_opts: { type: none, o: bind, device: "${DATA_DIR:?set DATA_DIR in .env}/pgdata" }
+  attachments:
+    driver: local
+    driver_opts: { type: none, o: bind, device: "${DATA_DIR}/attachments" }
+  avatars:
+    driver: local
+    driver_opts: { type: none, o: bind, device: "${DATA_DIR}/avatars" }
