@@ -7,8 +7,11 @@
 web, by texting `JOIN`, or by calling a number and pressing 1. Mail arrives as chats, like
 WhatsApp on your phone and like Gmail on a big screen, and it works with every other email provider.
 
-Built for the AlphaStack 7-day buildathon. Live at **https://mail.phonemail.net**.
+The AlphaStack 7-day Buildathon submission of **Team Node Nexus**. Live at **https://mail.phonemail.net**.
 
+
+**Website:** [phonemail.net](https://phonemail.net) · **Open the app:** [mail.phonemail.net](https://mail.phonemail.net) ·
+**User guide:** [phonemail.net/docs](https://phonemail.net/docs/)
 <p align="center">
   <img src="docs/screenshots/12-phone-chat.png" alt="A conversation on a phone" height="420">
   &nbsp;
@@ -30,7 +33,7 @@ Built for the AlphaStack 7-day buildathon. Live at **https://mail.phonemail.net*
 Everything runs in Docker, so the only thing to install is **Docker** (Docker Desktop on Windows
 and macOS; Docker Engine with the Compose plugin on Linux). Nothing else: no Node, Go or
 PostgreSQL on the machine itself. It works on Windows, macOS and Linux, on Intel/AMD and ARM
-(it runs in production on a Raspberry Pi).
+(it runs in production on a small ARM home server).
 
 ### 1. Get the code
 
@@ -201,7 +204,7 @@ More detail, including the data model and how a message travels: [docs/ARCHITECT
   their answers join the right thread.
 - **Secure by default:** sessions in HttpOnly cookies, CSRF protection, rate limits, cleaned HTML,
   signed Twilio webhooks, secrets only in `.env`, every port on 127.0.0.1, per-person storage limits.
-- **Self-hosted:** it runs on a Raspberry Pi at home behind nginx and Let's Encrypt; no third-party
+- **Self-hosted:** it runs on a small home server behind nginx and Let's Encrypt; no third-party
   hosting or trackers.
 
 ## Features
@@ -250,4 +253,3 @@ The test suites **wipe** the database they're given, so point them at a separate
 | [mailsvc/README.md](mailsvc/README.md) | The mail service: every endpoint, settings, design notes |
 | [api/README.md](api/README.md) | The API: endpoints, Twilio setup, security |
 | [web/README.md](web/README.md) | The web app: screens, development, browser tests |
-| [deploy/README.md](deploy/README.md) | Deploying to a Raspberry Pi next to an existing mail server |
