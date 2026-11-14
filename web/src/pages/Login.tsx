@@ -19,7 +19,8 @@ export default function Login() {
   const [phone, setPhone] = useState('');
   const [secret, setSecret] = useState('');
   const [codeSent, setCodeSent] = useState(false);
-  const [usePassword, setUsePassword] = useState(false);
+  // Phone + password first; a code by SMS is the second choice (each text costs money).
+  const [useSms, setUseSms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -29,7 +30,8 @@ export default function Login() {
 
   const digits = phone.replace(/\D/g, '').slice(-10);
   const phoneOk = /^[6-9]\d{9}$/.test(digits);
-  const otp = config?.mode === 'otp' && !usePassword;
+  const otp = config?.mode === 'otp' && useSms;
+  const switchTo = (sms: boolean) => { setUseSms(sms); setSecret(''); setCodeSent(false); setError(''); };
 
   const done = (u: User) => {
     signedIn(u);
@@ -53,6 +55,10 @@ export default function Login() {
         try {
           done((await api<{ user: User }>('POST', '/api/auth/login', { phone: digits, password: secret })).user);
         } catch (err) {
+          // With SMS available, a wrong password or a number without one is pointed to a code.
+          if (err instanceof ApiError && err.status === 401 && config?.mode === 'otp') {
+            throw new Error(t('Wrong password, or this number has no password yet. Use a code by SMS instead.'));
+          }
           // Password mode: an unknown number with a new password signs up.
           if (!(err instanceof ApiError) || err.status !== 401 || config?.mode !== 'password') throw err;
           try {
@@ -106,9 +112,16 @@ export default function Login() {
         </button>
 
         {config?.mode === 'otp' ? (
-          <button type="button" className="btn-link" onClick={() => { setUsePassword(!usePassword); setSecret(''); setCodeSent(false); setError(''); }}>
-            {usePassword ? t('Use an SMS code instead') : t('Use a password instead')}
-          </button>
+          <>
+            <button type="button" className="btn-link" onClick={() => switchTo(!useSms)}>
+              {useSms ? t('Use my password instead') : t('Sign in with a code by SMS instead')}
+            </button>
+            {!useSms ? (
+              <button type="button" className="btn-link small" onClick={() => switchTo(true)}>
+                {t('New to {brand}? Join with a code by SMS')}
+              </button>
+            ) : null}
+          </>
         ) : null}
         {config?.signup_number ? (
           // The brief's phone sign-up: call and press 1, or send a text. PhoneMail never calls anyone.

@@ -28,7 +28,8 @@ func (s *Service) AddDraftAttachment(ctx context.Context, userID, draftID int64,
 	}
 	lim := s.limits()
 	var files int
-	if err := s.DB.QueryRow(ctx, `SELECT count(*) FROM attachments WHERE draft_id = $1`, draftID).Scan(&files); err != nil {
+	var total int64
+	if err := s.DB.QueryRow(ctx, `SELECT count(*), COALESCE(sum(size_bytes), 0) FROM attachments WHERE draft_id = $1`, draftID).Scan(&files, &total); err != nil {
 		return info, err
 	}
 	if files >= lim.MaxDraftFiles {
@@ -49,6 +50,12 @@ func (s *Service) AddDraftAttachment(ctx context.Context, userID, draftID int64,
 	if used+n > lim.MaxUserStorage {
 		s.removeUnreferencedFiles(ctx, []string{rel})
 		return info, s.quotaError(lim)
+	}
+	// MAX_ATTACHMENT_MB is also the total for one email: mail servers (ours, Gmail, Outlook)
+	// refuse larger messages, so a bigger email could never reach anyone outside PhoneMail.
+	if total+n > s.MaxAttachment {
+		s.removeUnreferencedFiles(ctx, []string{rel})
+		return info, &Error{413, "too_large_total", fmt.Sprintf("Attachments on one email can add up to %d MB. Send the rest in another email.", s.MaxAttachment>>20)}
 	}
 
 	filename = cleanFilename(filename)

@@ -36,9 +36,26 @@ export function authRoutes(router, { cfg, sql, otp, twilio, sessions, accounts, 
     sendJson(res, created ? 201 : 200, body, { 'Set-Cookie': session.cookie });
   }
 
+  /**
+   * Limits on texting a code (sign-in or password reset). Codes cost money, so a password is the
+   * default way in and SMS is the fallback: per number, per internet address, and a daily total.
+   */
+  function smsBudget(req, phone, kind) {
+    const ip = clientIp(req, cfg.trustProxy);
+    limiter.hit(`${kind}:phone:${phone}`, 1, 30, 'Please wait 30 seconds before asking for another code.');
+    limiter.hit(`${kind}:phone-hour:${phone}`, 5, 3600, 'Too many codes requested for this number. Try again later.');
+    limiter.hit(`sms-code:phone-day:${phone}`, 10, 86400, 'Too many codes for this number today. Sign in with your password.');
+    limiter.hit(`sms-code:ip:${ip}`, cfg.smsCodesPerIpHour, 3600, 'Too many codes requested from here. Sign in with your password, or try again later.');
+    limiter.hit(`sms-code:ip-day:${ip}`, cfg.smsCodesPerIpDay, 86400, 'Too many codes requested from here today. Sign in with your password.');
+    limiter.hit('sms-code:all-day', cfg.smsCodesPerDay, 86400,
+      'Codes by SMS are paused for today. Sign in with your password, or try again tomorrow.');
+  }
+
   router.get('/api/auth/config', async (req, res) => {
     sendJson(res, 200, {
       mode: otpMode ? 'otp' : 'password',
+      // Apps open on phone + password; a code by SMS is the second choice (it costs per text).
+      default_sign_in: 'password',
       password_reset: Boolean(reset),
       domain: cfg.mailDomain,
       default_country_code: cfg.defaultCountryCode,
@@ -55,9 +72,7 @@ export function authRoutes(router, { cfg, sql, otp, twilio, sessions, accounts, 
     const phone = normalizePhone(body.phone, cfg.defaultCountryCode);
     if (isTestNumber(phone, cfg.testPhonePrefix)) throw testNumber();
     if (!smsAllowed(phone, cfg.smsCountryCodes)) throw countryNotSupported();
-    limiter.hit(`otp-start:ip:${clientIp(req, cfg.trustProxy)}`, 100, 3600);
-    limiter.hit(`otp-start:phone:${phone}`, 1, 30, 'Please wait 30 seconds before asking for another code.');
-    limiter.hit(`otp-start:phone-hour:${phone}`, 5, 3600, 'Too many codes requested for this number. Try again later.');
+    smsBudget(req, phone, 'otp-start');
     await otp.start(phone);
     console.log(`OTP sent to ${maskPhone(phone)}`);
     sendJson(res, 200, { sent: true, phone });
@@ -125,9 +140,7 @@ export function authRoutes(router, { cfg, sql, otp, twilio, sessions, accounts, 
     const phone = normalizePhone(body.phone, cfg.defaultCountryCode);
     if (isTestNumber(phone, cfg.testPhonePrefix)) throw testNumber();
     if (!smsAllowed(phone, cfg.smsCountryCodes)) throw countryNotSupported();
-    limiter.hit(`reset-start:ip:${clientIp(req, cfg.trustProxy)}`, 20, 3600);
-    limiter.hit(`reset-start:phone:${phone}`, 1, 30, 'Please wait 30 seconds before asking for another code.');
-    limiter.hit(`reset-start:phone-hour:${phone}`, 5, 3600, 'Too many codes requested for this number. Try again later.');
+    smsBudget(req, phone, 'reset-start');
     if (await accounts.byPhone(phone)) {
       await reset.start(phone);
       console.log(`password reset code sent to ${maskPhone(phone)}`);

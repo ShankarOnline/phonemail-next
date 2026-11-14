@@ -577,6 +577,44 @@ func TestDraftsAndAttachments(t *testing.T) {
 	}
 }
 
+// Several files on one email arrive together, and their total stays within MAX_ATTACHMENT_MB
+// (setup uses 1 MB), since mail servers refuse larger emails.
+func TestSeveralAttachmentsAndTheirTotal(t *testing.T) {
+	s, ctx := setup(t)
+	a, _ := user(t, s, ctx, 1)
+	b, bAddr := user(t, s, ctx, 2)
+	d := must(s.SaveDraft(ctx, a, nil, DraftInput{Recipients: Recipients{To: to(bAddr)}, Subject: "Files", BodyText: "three files"}))
+	part := strings.Repeat("x", 400<<10) // 400 KB each
+	must(s.AddDraftAttachment(ctx, a, d.ID, "one.pdf", "application/pdf", strings.NewReader(part+"1")))
+	must(s.AddDraftAttachment(ctx, a, d.ID, "two.jpg", "image/jpeg", strings.NewReader(part+"2")))
+	if _, err := s.AddDraftAttachment(ctx, a, d.ID, "three.zip", "application/zip", strings.NewReader(part+"3")); err == nil {
+		t.Fatal("a third 400 KB file goes over the 1 MB total and must be refused")
+	} else if e, ok := err.(*Error); !ok || e.Code != "too_large_total" {
+		t.Fatalf("want too_large_total, got %v", err)
+	}
+	must(s.AddDraftAttachment(ctx, a, d.ID, "note.txt", "text/plain", strings.NewReader("small")))
+	res := must(s.SendDraft(ctx, a, d.ID))
+	m := must(s.Message(ctx, b, res.MessageID, nil))
+	if len(m.Attachments) != 3 {
+		t.Fatalf("recipient should get all three files: %+v", m.Attachments)
+	}
+	names := map[string]bool{}
+	for _, at := range m.Attachments {
+		names[at.Filename] = true
+		info, f, err := s.OpenAttachment(ctx, b, at.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Close()
+		if info.SizeBytes == 0 {
+			t.Fatalf("%s is empty", at.Filename)
+		}
+	}
+	if !names["one.pdf"] || !names["two.jpg"] || !names["note.txt"] {
+		t.Fatalf("names: %v", names)
+	}
+}
+
 // Aliases resolve to the same user and chat.
 func TestAliases(t *testing.T) {
 	s, ctx := setup(t)

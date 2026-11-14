@@ -77,6 +77,11 @@ export function loadConfig(env = process.env) {
     testPhonePrefix: (env.TEST_PHONE_PREFIX || '').trim(),
     smsCountryCodes: (env.SMS_COUNTRY_CODES || env.DEFAULT_COUNTRY_CODE || '91')
       .split(',').map((s) => s.replace(/\D/g, '')).filter(Boolean),
+    // Sign-in and password-reset codes by SMS cost money per text: at most this many a day in
+    // total. When it runs out, SMS pauses until the next day and people sign in with a password.
+    smsCodesPerDay: int('SMS_CODES_PER_DAY', 300),
+    smsCodesPerIpHour: int('SMS_CODES_PER_IP_HOUR', 10),
+    smsCodesPerIpDay: int('SMS_CODES_PER_IP_DAY', 30),
     // Sending limits per user (new emails and replies), and at most one SMS alert per
     // person per chat in this many minutes.
     sendPerMinute: int('SEND_PER_MINUTE', 30),

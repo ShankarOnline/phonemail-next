@@ -88,6 +88,9 @@ export async function startApp(sql, env = {}, extra = {}) {
     ALLOW_INSECURE_PUSH: 'true',
     SMS_COUNTRY_CODES: '91,44',
     SMS_PER_SECOND: '1000', // no pacing delays in tests
+    SMS_CODES_PER_IP_HOUR: '1000', // every test asks for codes from 127.0.0.1
+    SMS_CODES_PER_IP_DAY: '1000',
+    SMS_CODES_PER_DAY: '100000',
     AVATAR_DIR: path.join(here, '..', 'data', 'test-avatars'),
     ...env,
   });

@@ -55,6 +55,8 @@ async function signUp(browser, digits, name, viewport = DESKTOP, colorScheme = '
   await expect(page).toHaveURL(/\/welcome$/);
   await page.getByRole('button', { name: /English/ }).click();
   await expect(page.getByRole('heading', { name: /Sign in to PhoneMail/ })).toBeVisible();
+  // The page opens on phone + password; a new number joins with a code by SMS.
+  await page.getByRole('button', { name: /Join with a code by SMS/ }).click();
   await page.locator('#phone').fill(digits);
   await codeAllowed(digits);
   await page.getByRole('button', { name: 'Next' }).click();

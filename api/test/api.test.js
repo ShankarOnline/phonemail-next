@@ -142,6 +142,29 @@ describe('OTP login', () => {
     assert.equal((await c.post('/api/auth/otp/verify', { phone: '9876500012', code })).status, 401);
   });
 
+  test('SMS codes stop at the daily total and per internet address; password is the default sign-in', async () => {
+    const capped = await startApp(sql, { SMS_CODES_PER_DAY: '2' }, { mail });
+    try {
+      const c = capped.client();
+      assert.equal((await c.get('/api/auth/config')).json.default_sign_in, 'password');
+      assert.equal((await c.post('/api/auth/otp/start', { phone: '9876500081' })).status, 200);
+      assert.equal((await c.post('/api/auth/otp/start', { phone: '9876500082' })).status, 200);
+      const third = await c.post('/api/auth/otp/start', { phone: '9876500083' });
+      assert.equal(third.status, 429, 'the daily total is used up');
+      assert.match(third.json.error.message, /Sign in with your password/);
+    } finally {
+      await capped.close();
+    }
+    const perIp = await startApp(sql, { SMS_CODES_PER_IP_HOUR: '1' }, { mail });
+    try {
+      const c = perIp.client();
+      assert.equal((await c.post('/api/auth/otp/start', { phone: '9876500084' })).status, 200);
+      assert.equal((await c.post('/api/auth/otp/start', { phone: '9876500085' })).status, 429, 'one address, many numbers');
+    } finally {
+      await perIp.close();
+    }
+  });
+
   test('asking for codes too fast is limited', async () => {
     const c = app.client();
     assert.equal((await c.post('/api/auth/otp/start', { phone: '9876500013' })).status, 200);
