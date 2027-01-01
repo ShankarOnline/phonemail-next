@@ -277,3 +277,9 @@ The test suites **wipe** the database they're given, so point them at a separate
 | [mailsvc/README.md](mailsvc/README.md) | The mail service: every endpoint, settings, design notes |
 | [api/README.md](api/README.md) | The API: endpoints, Twilio setup, security |
 | [web/README.md](web/README.md) | The web app: screens, development, browser tests |
+
+## License
+
+[GNU Affero General Public License, version 3 or later](LICENSE): free to run, study, change and
+share, and anyone who shares a changed version, or runs one as a service for other people, shares
+its source too. See [COPYING.md](COPYING.md).

@@ -2,6 +2,7 @@
   "name": "phonemail-api",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "PhoneMail API service: accounts, login (Twilio OTP or password), profiles, aliases, push/SMS alerts, and a gateway to the Go mail service.",
   "type": "module",
   "main": "src/server.js",
