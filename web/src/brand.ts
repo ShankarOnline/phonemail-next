@@ -13,6 +13,9 @@ export const brand = {
   colorDark: env.VITE_BRAND_COLOR_DARK || '#3A2F95',
   /** Optional logo image (a path under web/public, e.g. /brand/logo.svg). Empty = the built-in mark in brand.color. */
   logo: env.VITE_BRAND_LOGO || '',
+  /** Where this service's source code is published. The licence (GNU AGPL) asks whoever runs a changed copy
+   * to offer its source to the people using it: point this at yours (VITE_SOURCE_URL). */
+  source: env.VITE_SOURCE_URL || 'https://github.com/ShankarOnline/phonemail-next',
   /** Earlier domains whose 10-digit addresses belong to the same accounts (comma-separated). */
   legacyDomains: (env.VITE_LEGACY_DOMAINS || '').split(',').map((d: string) => d.trim().toLowerCase()).filter(Boolean),
 };

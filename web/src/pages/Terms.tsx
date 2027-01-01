@@ -18,6 +18,10 @@ export default function Terms() {
         <li>Contacts on your phone are read only when you choose someone to write to, and are never uploaded.</li>
         <li>{brand.name} is a buildathon project, provided as is, without guarantees of availability.</li>
       </ol>
+      <p className="muted">
+        {brand.name} is free software under the GNU Affero General Public License, version 3 or later:{' '}
+        <a href={brand.source} target="_blank" rel="noopener noreferrer">{t('Source code')}</a>.
+      </p>
       <p>
         <Link to="/login">{t('Back to sign in')}</Link>
       </p>

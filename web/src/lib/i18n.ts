@@ -194,6 +194,7 @@ const hi: Dict = {
   'Waiting for your text…': 'आपके SMS की प्रतीक्षा हो रही है…',
   // Terms
   'Back to sign in': 'साइन इन पर वापस',
+  'Source code': 'स्रोत कोड',
 };
 
 const ta: Dict = {
@@ -376,6 +377,7 @@ const ta: Dict = {
   'On your phone, scan the code to open your messages app with the text filled in, then tap Send. Standard SMS charges may apply.': 'உங்கள் தொலைபேசியில் இந்தக் குறியீட்டை ஸ்கேன் செய்தால், உரை நிரப்பப்பட்டு செய்தி ஆப் திறக்கும்; பிறகு அனுப்பு என்பதைத் தட்டவும். வழக்கமான SMS கட்டணம் பொருந்தலாம்.',
   'Waiting for your text…': 'உங்கள் SMS-க்காகக் காத்திருக்கிறது…',
   'Back to sign in': 'உள்நுழைவுக்குத் திரும்பு',
+  'Source code': 'மூலக் குறியீடு',
 };
 
 // English wording where the key is not the text itself.
